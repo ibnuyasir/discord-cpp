@@ -1,0 +1,71 @@
+cmake_minimum_required(VERSION 3.16)
+project(mainan-bot VERSION 1.0.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
+# Find DPP library (v10)
+find_package(DPP REQUIRED)
+
+# Find CURL for HTTP requests
+find_package(CURL REQUIRED)
+
+# Find nlohmann_json for JSON parsing
+find_package(nlohmann_json QUIET)
+if(NOT nlohmann_json_FOUND)
+    include(FetchContent)
+    FetchContent_Declare(
+        nlohmann_json
+        GIT_REPOSITORY https://github.com/nlohmann/json.git
+        GIT_TAG v3.11.3
+    )
+    FetchContent_MakeAvailable(nlohmann_json)
+endif()
+
+# Source files
+set(SOURCES
+    source/main.cpp
+    source/lib/handler.cpp
+    source/lib/cooldown.cpp
+    source/lib/regsvr.cpp
+    source/lib/config.cpp
+    source/lib/http_client.cpp
+    source/lib/xml_parser.cpp
+    source/commands/bot.cpp
+    source/commands/msg/menu.cpp
+    source/commands/msg/dev.cpp
+    source/commands/features/music/queue.cpp
+    source/commands/features/music/music_queue.cpp
+    source/commands/features/music/pause.cpp
+    source/commands/features/music/resume.cpp
+    source/commands/features/music/stop.cpp
+    source/commands/features/music/exit.cpp
+    source/commands/features/music/list.cpp
+    source/commands/features/music/remove.cpp
+    source/commands/features/music/remove_management.cpp
+    source/commands/features/music/repeat.cpp
+    source/commands/features/music/repeatall.cpp
+    source/commands/features/music/delete_cmd.cpp
+    source/commands/features/music/autoleave.cpp
+    source/commands/features/education/latex.cpp
+    source/commands/features/education/scholars.cpp
+    source/commands/features/role_management/mention_role.cpp
+)
+
+add_executable(${PROJECT_NAME} ${SOURCES})
+
+target_include_directories(${PROJECT_NAME} PRIVATE
+    ${CMAKE_SOURCE_DIR}/src
+    ${DPP_INCLUDE_DIR}
+)
+
+target_link_libraries(${PROJECT_NAME} PRIVATE
+    dpp
+    CURL::libcurl
+    nlohmann_json::nlohmann_json
+    pthread
+)
+
+# Copy api.conf to build directory
+configure_file(${CMAKE_SOURCE_DIR}/api.conf ${CMAKE_BINARY_DIR}/api.conf COPYONLY)
